@@ -2,9 +2,8 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Huzur</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<!-- Yazı tipleri (Amiri, Figtree, Space Grotesk) derleme sırasında fonts/ klasörüne konur; internet gerekmez. -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* Düzen: tek ekran, alt sekmeler (Vakitler, Zikir, Ayet). Çok az süs: bir vurgu rengi, bol boşluk.
      Tek odak noktası: sıradaki vakit ve zikir düğmesi. */
@@ -45,6 +44,7 @@
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  html { font-size: calc(100% * var(--fs, 1)); }
   html, body { height: 100%; }
   body {
     display: flex;
@@ -52,7 +52,7 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--ff-body);
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.5;
   }
   button, select { font: inherit; color: inherit; }
@@ -96,7 +96,12 @@
   }
   .date { margin: 0; font-size: 0.9rem; color: var(--muted); text-align: right; white-space: pre-line; }
 
-  .hero { padding: 28px 0 24px; }
+  .scene { display: block; width: 100%; height: auto; margin: 6px 0 0; border-radius: 20px; background: var(--surface); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--bg)) 0%, color-mix(in srgb, var(--accent) 6%, var(--bg)) 100%); }
+  .scene .sil { fill: var(--accent); }
+  .scene .moon { fill: var(--fg); opacity: 0.9; }
+  .scene .star { fill: var(--fg); opacity: 0.55; }
+  .scene .win { fill: #F2C14E; }
+  .hero { padding: 22px 0 24px; }
   .hero .label { margin: 0; font-size: 0.85rem; color: var(--muted); }
   .hero h1 { margin: 4px 0 0; font-family: var(--ff-display); font-weight: 600; font-size: clamp(2.6rem, 14vw, 3.6rem); line-height: 1.05; color: var(--accent); }
   .hero .when { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-variant-numeric: tabular-nums; }
@@ -111,6 +116,17 @@
   .row.is-next .name, .row.is-next .time { color: var(--accent); font-weight: 600; }
   .note { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); max-width: 60ch; }
 
+  .row .rt { display: flex; align-items: center; gap: 2px; }
+  .tick { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tick span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; transition: background-color 0.15s, border-color 0.15s; }
+  .tick svg { width: 16px; height: 16px; fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .tick[aria-pressed="true"] span { background: var(--accent); border-color: var(--accent); }
+  .tick[aria-pressed="true"] svg { opacity: 1; }
+  .tick.none { visibility: hidden; }
+  .takip { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 0; font-size: 0.92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .takip strong { color: var(--fg); font-family: var(--ff-display); font-weight: 600; font-size: 1.1rem; }
+  .setrow { margin-top: 20px; }
+  .setrow .sec { margin: 0 0 6px; }
   .notifrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .notifrow input { width: 22px; height: 22px; accent-color: var(--accent); }
 
@@ -214,11 +230,17 @@
     .intro { transition: none; }
   }
   .vactions { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .vactions .textbtn { padding: 0 16px 0 0; }
+  .favs { margin-top: 8px; }
+  .fav { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 2px; cursor: pointer; min-height: 56px; }
+  .fav .fsrc { display: block; font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+  .fav .ftr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+  .textbtn[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 
   /* Alt sekmeler */
   .tabbar { flex: none; border-top: 1px solid var(--line); background: var(--bg); }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 8px; min-height: 56px; color: var(--muted); text-decoration: none; font-size: 0.78rem; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 8px; min-height: 56px; min-width: 0; color: var(--muted); text-decoration: none; font-size: 0.78rem; }
   .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
 
@@ -245,14 +267,48 @@
         </div>
         <p class="date" id="date"></p>
       </div>
+      <svg class="scene" viewBox="0 0 360 140" role="img" aria-label="Kubbeli ve minareli bir cami silueti, gökyüzünde hilal">
+        <path class="moon" d="M300 22 a17 17 0 1 0 14 27 a13 13 0 0 1 -14 -27 z"/>
+        <circle class="star" cx="52" cy="26" r="1.6"/><circle class="star" cx="96" cy="14" r="1.2"/>
+        <circle class="star" cx="140" cy="34" r="1.4"/><circle class="star" cx="226" cy="18" r="1.4"/>
+        <circle class="star" cx="262" cy="40" r="1.1"/><circle class="star" cx="24" cy="58" r="1.1"/>
+        <circle class="star" cx="336" cy="70" r="1.3"/>
+        <g class="sil">
+          <path d="M140 104 A40 40 0 0 1 220 104 Z"/>
+          <rect x="135" y="104" width="90" height="36"/>
+          <rect x="179" y="56" width="2" height="18"/>
+          <path d="M180 48 a6 6 0 1 0 5 9.5 a4.6 4.6 0 0 1 -5 -9.5 z"/>
+          <path d="M104 116 A15 15 0 0 1 134 116 Z"/><rect x="104" y="116" width="30" height="24"/>
+          <path d="M226 116 A15 15 0 0 1 256 116 Z"/><rect x="226" y="116" width="30" height="24"/>
+          <rect x="76" y="62" width="12" height="78"/><rect x="73" y="84" width="18" height="4"/>
+          <path d="M76 62 L82 38 L88 62 Z"/>
+          <rect x="272" y="62" width="12" height="78"/><rect x="269" y="84" width="18" height="4"/>
+          <path d="M272 62 L278 38 L284 62 Z"/>
+          <rect x="0" y="130" width="360" height="10"/>
+        </g>
+        <path class="win" d="M172 140 v-14 a8 8 0 0 1 16 0 v14 z"/>
+        <path class="win" d="M114 140 v-8 a5 5 0 0 1 10 0 v8 z"/>
+        <path class="win" d="M236 140 v-8 a5 5 0 0 1 10 0 v8 z"/>
+      </svg>
       <div class="hero">
         <p class="label">Sıradaki vakit</p>
         <h1 id="nextName">…</h1>
         <p class="when"><span class="time" id="nextTime"></span><span class="left" id="countdown"></span></p>
       </div>
       <ol class="list" id="list"></ol>
+      <p class="takip"><span id="tkToday"></span><span id="tkStreak"></span></p>
       <label class="notifrow" id="notifrow" hidden><span>Ezan bildirimi (titreşimli)</span><input type="checkbox" id="notif"></label>
       <label class="notifrow" id="notifrow2" hidden><span>Bildirim çubuğunda ayet</span><input type="checkbox" id="notifayet"></label>
+      <div class="setrow" id="leadrow" hidden>
+        <h2 class="sec">Vakitten önce hatırlat</h2>
+        <div class="chips adjchips" id="leads" role="group" aria-label="Vakitten önce hatırlat"></div>
+      </div>
+      <div class="setrow">
+        <h2 class="sec">Yazı boyutu</h2>
+        <div class="chips adjchips" id="sizes" role="group" aria-label="Yazı boyutu"></div>
+      </div>
+      <p class="note" id="notifnote2" hidden>Ayet bildirimini kaydırıp silersen en geç 1 saat içinde geri gelir. Tamamen kaldırmak için yukarıdaki anahtarı kapat.</p>
+      <p class="note" id="notifnote" hidden>Bildirim geç geliyorsa: Ayarlar > Uygulamalar > Huzur bölümünden “Alarmlar ve hatırlatıcılar” iznini aç ve pil kısıtlamasını kaldır.</p>
       <p class="note">Vakitler Diyanet (Türkiye) yöntemiyle hesaplanır. İlçeye göre bir iki dakika fark olabilir; kesin vakit için Diyanet takvimine bakın.</p>
     </section>
 
@@ -294,10 +350,34 @@
       <p class="meaning" id="meaning"></p>
       <p class="source" id="source"></p>
       <div class="vactions">
-        <button class="textbtn" id="copy" type="button" style="padding-left:0">Kopyala</button>
+        <button class="textbtn" id="copy" type="button">Kopyala</button>
+        <button class="textbtn" id="share" type="button">Paylaş</button>
+        <button class="textbtn" id="fav" type="button" aria-pressed="false">Favorilere ekle</button>
         <button class="textbtn" id="another" type="button">Başka bir ayet</button>
       </div>
+      <div id="favbox" hidden>
+        <h2 class="sec">Favorilerim</h2>
+        <ol class="list favs" id="favs"></ol>
+      </div>
       <p class="disclaimer">Anlamlar kısa ve sade bir Türkçe karşılıktır, resmî meal yerine geçmez. Ayrıntı için güvendiğiniz bir meale bakın.</p>
+    </section>
+
+    <section id="screen-hadis" aria-label="Hadis" hidden>
+      <p class="kind" id="hkind">Hadis</p>
+      <p class="arabic" id="harabic" lang="ar" dir="rtl"></p>
+      <p class="meaning" id="hmeaning"></p>
+      <p class="source" id="hsource"></p>
+      <div class="vactions">
+        <button class="textbtn" id="hcopy" type="button">Kopyala</button>
+        <button class="textbtn" id="hshare" type="button">Paylaş</button>
+        <button class="textbtn" id="hfav" type="button" aria-pressed="false">Favorilere ekle</button>
+        <button class="textbtn" id="hanother" type="button">Başka bir hadis</button>
+      </div>
+      <div id="hfavbox" hidden>
+        <h2 class="sec">Favorilerim</h2>
+        <ol class="list favs" id="hfavs"></ol>
+      </div>
+      <p class="disclaimer">Hadis metinleri, ravi, kaynak ve derece bilgisi Hadeeth Encyclopedia (hadeethenc.com) sayfalarından alınmıştır. Türkçe anlamlar kısa ve sadedir, resmî çeviri yerine geçmez. Ayrıntı için güvendiğiniz bir hadis kaynağına bakın.</p>
     </section>
 
     <section id="screen-takvim" aria-label="Hicri takvim ve dini günler" hidden>
@@ -332,6 +412,10 @@
       <a class="tab" id="tab-ayet" href="#ayet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>
         <span>Ayet</span>
+      </a>
+      <a class="tab" id="tab-hadis" href="#hadis">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8.5 9h7M8.5 13h7M8.5 17h4"></path></svg>
+        <span>Hadis</span>
       </a>
     </div>
   </div>
@@ -543,6 +627,30 @@ const VERSES = [
   { kind: "ayet", src: "Hadîd, 57/4", ar: "وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ", tr: "Nerede olursanız olun, O sizinle beraberdir." }
 ];
 
+// Hadisler: Arapça metin, ravi, kaynak ve derece Hadeeth Encyclopedia (hadeethenc.com) sayfalarından alındı.
+// Türkçe anlamlar kısa ve sadedir. id değerleri benzersiz kalmalı (favoriler id ile saklanır).
+const HADITHS = [
+  { id: "niyet", kudsi: false, rawi: "Ömer b. el-Hattâb (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", tr: "Ameller niyetlere göredir. Herkese yalnızca niyet ettiği şey vardır." },
+  { id: "nasihat", kudsi: false, rawi: "Temîm ed-Dârî (r.a.)", src: "Müslim", grade: "Sahih", ar: "الدِّينُ النَّصِيحَةُ", tr: "Din, samimiyettir (nasihattir)." },
+  { id: "temiz-kabul", kudsi: false, rawi: "Ebû Hureyre (r.a.)", src: "Müslim", grade: "Sahih", ar: "إِنَّ اللَّهَ طَيِّبٌ لَا يَقْبَلُ إِلَّا طَيِّبًا", tr: "Allah temizdir, ancak temiz olanı kabul eder." },
+  { id: "suphe", kudsi: false, rawi: "Hasan b. Ali (r.a.)", src: "Tirmizî ve Nesâî", grade: "Sahih", ar: "دَعْ مَا يَرِيبُكَ إِلَى مَا لَا يَرِيبُكَ", tr: "Seni şüphede bırakan şeyi bırak, şüphe duymadığın şeye yönel." },
+  { id: "temizlik", kudsi: false, rawi: "Ebû Mâlik el-Eş’arî (r.a.)", src: "Müslim", grade: "Sahih", ar: "الطُّهُورُ شَطْرُ الْإِيمَانِ", tr: "Temizlik imanın yarısıdır." },
+  { id: "istikamet", kudsi: false, rawi: "Süfyân b. Abdullah (r.a.)", src: "Müslim", grade: "Sahih", ar: "قُلْ: آمَنْتُ بِاللَّهِ، ثُمَّ اسْتَقِمْ", tr: "“Allah’a iman ettim” de, sonra dosdoğru ol." },
+  { id: "farzlar", kudsi: false, rawi: "Ebû Sa’lebe el-Huşenî (r.a.)", src: "Dârekutnî (Nevevî’ye göre hasen)", grade: "Hasen", ar: "إِنَّ اللَّهَ فَرَضَ فَرَائِضَ فَلَا تُضَيِّعُوهَا", tr: "Allah bazı farzlar koymuştur, onları zayi etmeyin." },
+  { id: "kardes", kudsi: false, rawi: "Enes b. Mâlik (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", tr: "Sizden biriniz, kendisi için istediğini din kardeşi için de istemedikçe kâmil anlamda iman etmiş olmaz." },
+  { id: "hayir-sus", kudsi: false, rawi: "Ebû Hureyre (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", tr: "Allah’a ve ahiret gününe iman eden, ya hayır söylesin ya da sussun." },
+  { id: "ofke", kudsi: false, rawi: "Ebû Hureyre (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ", tr: "Gerçek güçlü, güreşte yenen değil, öfkelendiği zaman kendine hâkim olandır." },
+  { id: "musluman", kudsi: false, rawi: "Abdullah b. Amr (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", tr: "Müslüman, diğer Müslümanların dilinden ve elinden zarar görmediği kimsedir." },
+  { id: "kolaylik", kudsi: false, rawi: "Enes b. Mâlik (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا", tr: "Kolaylaştırın, zorlaştırmayın. Müjdeleyin, ürkütmeyin." },
+  { id: "zikir-dil", kudsi: false, rawi: "Abdullah b. Büsr (r.a.)", src: "Tirmizî, İbn Mâce ve Ahmed", grade: "Sahih", ar: "لَا يَزَالُ لِسَانُكَ رَطْبًا مِنْ ذِكْرِ اللَّهِ", tr: "Dilin Allah’ı anmakla hep ıslak (diri) kalsın." },
+  { id: "gece-yakin", kudsi: false, rawi: "Amr b. Abese (r.a.)", src: "Ebû Dâvûd, Tirmizî ve Nesâî", grade: "Sahih", ar: "أَقْرَبُ مَا يَكُونُ الرَّبُّ مِنَ الْعَبْدِ فِي جَوْفِ اللَّيْلِ الْآخِرِ", tr: "Rabbin kuluna en yakın olduğu vakit, gecenin son kısmıdır." },
+  { id: "zikir-kurtulus", kudsi: false, rawi: "Muâz b. Cebel (r.a.)", src: "Ahmed ve Mâlik", grade: "Sahih li-gayrihî", ar: "مَا عَمِلَ ابْنُ آدَمَ عَمَلًا أَنْجَى لَهُ مِنْ عَذَابِ اللَّهِ مِنْ ذِكْرِ اللَّهِ", tr: "Âdemoğlu, Allah’ı anmaktan daha çok kendisini Allah’ın azabından kurtaracak bir amel işlememiştir." },
+  { id: "her-halde-zikir", kudsi: false, rawi: "Âişe (r.anha)", src: "Müslim", grade: "Sahih", ar: "كَانَ النَّبِيُّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَذْكُرُ اللهَ عَلَى كُلِّ أَحْيَانِهِ", tr: "Peygamberimiz her hâlinde Allah’ı anardı." },
+  { id: "kudsi-beraber", kudsi: true, rawi: "Ebû Hureyre (r.a.)", src: "İbn Mâce ve Ahmed", grade: "Sahih li-gayrihî", ar: "أَنَا مَعَ عَبْدِي مَا ذَكَرَنِي وَتَحَرَّكَتْ بِي شَفَتَاهُ", tr: "Kulum beni andıkça ve dudakları benim adımı söyleyip kıpırdadıkça, ben onunla beraberim." },
+  { id: "bes-esas", kudsi: false, rawi: "Abdullah b. Ömer (r.a.)", src: "Buhârî ve Müslim", grade: "Sahih", ar: "بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ", tr: "İslam beş esas üzerine kurulmuştur: şehadet, namaz, zekât, hac ve Ramazan orucu. (Hadisin ilk cümlesi.)" },
+];
+
+
 (function () {
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
@@ -597,7 +705,8 @@ const VERSES = [
   }
 
   function buildRows() {
-    const t = timesFor(trNow().dayNum);
+    const todayN = trNow().dayNum;
+    const t = timesFor(todayN);
     const list = $("list");
     list.innerHTML = "";
     NAMES.forEach((name, i) => {
@@ -609,8 +718,32 @@ const VERSES = [
       const tm = document.createElement("span");
       tm.className = "time";
       tm.textContent = fmt(t[i]);
+      const rt = document.createElement("span");
+      rt.className = "rt";
+      const tk = document.createElement("button");
+      tk.type = "button";
+      if (TRACK.indexOf(i) < 0) {
+        tk.className = "tick none";
+        tk.disabled = true;
+        tk.tabIndex = -1;
+        tk.setAttribute("aria-hidden", "true");
+      } else {
+        const on = !!(nmask(dayKey(todayN)) & (1 << i));
+        tk.className = "tick";
+        tk.setAttribute("aria-pressed", String(on));
+        tk.setAttribute("aria-label", name + " namazını kıldım olarak işaretle");
+        tk.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>';
+        tk.addEventListener("click", () => {
+          const now = toggleNamaz(todayN, i);
+          tk.setAttribute("aria-pressed", String(now));
+          renderTakip();
+          buzz(8);
+        });
+      }
+      rt.appendChild(tm);
+      rt.appendChild(tk);
       li.appendChild(n);
-      li.appendChild(tm);
+      li.appendChild(rt);
       list.appendChild(li);
     });
   }
@@ -646,6 +779,7 @@ const VERSES = [
   function renderVakitler() {
     $("date").textContent = dateLabel(trNow().dayNum) + (HIJRI_OK ? "\n" + hijriText(trNow().dayNum) : "");
     buildRows();
+    renderTakip();
     tick();
   }
 
@@ -664,6 +798,7 @@ const VERSES = [
     $("arabic").textContent = v.ar;
     $("meaning").textContent = v.tr;
     $("source").textContent = v.src;
+    renderFav();
   }
 
   /* ---------- Zikirmatik ---------- */
@@ -897,8 +1032,252 @@ const VERSES = [
     Array.prototype.forEach.call($("goals").children, (b, i) => b.setAttribute("aria-pressed", String(GOALS[i] === zgoal)));
   }
 
+  /* ---------- Namaz takibi ---------- */
+  const TRACK = [0, 2, 3, 4, 5]; // Güneş hariç, günde 5 vakit
+  let nlog = store.get("huzur.nlog", {});
+  if (!nlog || typeof nlog !== "object" || Array.isArray(nlog)) nlog = {};
+  const nmask = k => (typeof nlog[k] === "number" ? nlog[k] : 0);
+  function nCount(k) { let c = 0; TRACK.forEach(i => { if (nmask(k) & (1 << i)) c++; }); return c; }
+  function toggleNamaz(day, i) {
+    const k = dayKey(day);
+    nlog[k] = nmask(k) ^ (1 << i);
+    if (!nlog[k]) delete nlog[k];
+    const keys = Object.keys(nlog).sort();
+    while (keys.length > 60) delete nlog[keys.shift()];
+    store.set("huzur.nlog", nlog);
+    return !!(nmask(k) & (1 << i));
+  }
+  function renderTakip() {
+    const today = trNow().dayNum;
+    $("tkToday").innerHTML = "";
+    const st = document.createElement("strong");
+    st.textContent = nCount(dayKey(today)) + " / 5";
+    $("tkToday").appendChild(document.createTextNode("Bugün kılınan: "));
+    $("tkToday").appendChild(st);
+    let streak = 0, d = today;
+    if (nCount(dayKey(d)) < 5) d -= 1;
+    while (nCount(dayKey(d)) === 5) { streak++; d--; }
+    $("tkStreak").textContent = streak > 0 ? "Seri: " + streak + " gün" : "";
+  }
+
+  /* ---------- Vakitten önce hatırlatma ---------- */
+  const LEADS = [0, 10, 15, 30];
+  let lead = store.get("huzur.lead", 0);
+  if (LEADS.indexOf(lead) < 0) lead = 0;
+  function buildLeads() {
+    const box = $("leads");
+    box.innerHTML = "";
+    LEADS.forEach(v => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = v === 0 ? "Kapalı" : v + " dk";
+      b.addEventListener("click", () => {
+        lead = v;
+        store.set("huzur.lead", v);
+        renderLeads();
+        rescheduleIfOn();
+      });
+      box.appendChild(b);
+    });
+    renderLeads();
+  }
+  function renderLeads() {
+    Array.prototype.forEach.call($("leads").children, (b, i) => b.setAttribute("aria-pressed", String(LEADS[i] === lead)));
+  }
+  function syncLead() { $("leadrow").hidden = !(LN && $("notif").checked); }
+
+  /* ---------- Yazı boyutu ---------- */
+  const SIZES = [[0.9, "Küçük"], [1, "Normal"], [1.15, "Büyük"], [1.3, "Çok büyük"]];
+  let fs = store.get("huzur.fs", 1);
+  if (!SIZES.some(x => x[0] === fs)) fs = 1;
+  function applyFs() {
+    document.documentElement.style.setProperty("--fs", String(fs));
+    Array.prototype.forEach.call($("sizes").children, (b, i) => b.setAttribute("aria-pressed", String(SIZES[i][0] === fs)));
+  }
+  function buildSizes() {
+    const box = $("sizes");
+    box.innerHTML = "";
+    SIZES.forEach(x => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = x[1];
+      b.addEventListener("click", () => { fs = x[0]; store.set("huzur.fs", fs); applyFs(); });
+      box.appendChild(b);
+    });
+    applyFs();
+  }
+
+  /* ---------- Favori ayet ve dualar ---------- */
+  // Favoriler ayetin kaynağıyla (src) saklanır; src değerleri benzersiz kalmalı.
+  let favs = store.get("huzur.favs", []);
+  if (!Array.isArray(favs)) favs = [];
+  favs = favs.filter(k => typeof k === "string" && VERSES.some(v => v.src === k));
+  function renderFav() {
+    const on = favs.indexOf(VERSES[verseIdx].src) >= 0;
+    $("fav").setAttribute("aria-pressed", String(on));
+    $("fav").textContent = on ? "Favorilerden çıkar" : "Favorilere ekle";
+  }
+  function renderFavs() {
+    const list = $("favs");
+    list.innerHTML = "";
+    $("favbox").hidden = favs.length === 0;
+    favs.forEach(k => {
+      const idx = VERSES.findIndex(v => v.src === k);
+      if (idx < 0) return;
+      const v = VERSES[idx];
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fav";
+      const a = document.createElement("span");
+      a.className = "fsrc";
+      a.textContent = (v.kind === "ayet" ? "Ayet" : "Dua") + " · " + v.src;
+      const t = document.createElement("span");
+      t.className = "ftr";
+      t.textContent = v.tr;
+      b.appendChild(a);
+      b.appendChild(t);
+      b.addEventListener("click", () => {
+        verseIdx = idx;
+        store.set("huzur.verseIdx", idx);
+        renderVerse();
+        postVerseNotif();
+        $("screens").scrollTop = 0;
+      });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+  $("fav").addEventListener("click", () => {
+    const k = VERSES[verseIdx].src;
+    const i = favs.indexOf(k);
+    if (i >= 0) favs.splice(i, 1); else favs.unshift(k);
+    store.set("huzur.favs", favs);
+    renderFav();
+    renderFavs();
+    toast(i >= 0 ? "Favorilerden çıkarıldı" : "Favorilere eklendi");
+  });
+
+  /* ---------- Paylaş ve kopyala ---------- */
+  function verseText() {
+    const v = VERSES[verseIdx];
+    return v.ar + "\n" + v.tr + "\n(" + v.src + ")";
+  }
+  async function copyVerse() {
+    try {
+      await navigator.clipboard.writeText(verseText());
+      toast("Kopyalandı");
+    } catch (err) {
+      toast("Kopyalanamadı. Metni seçip kopyalayabilirsiniz.");
+    }
+  }
+  $("copy").addEventListener("click", copyVerse);
+  $("share").addEventListener("click", async () => {
+    const SH = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    try {
+      if (SH && SH.share) { await SH.share({ title: "Huzur", text: verseText(), dialogTitle: "Paylaş" }); return; }
+      if (navigator.share) { await navigator.share({ title: "Huzur", text: verseText() }); return; }
+    } catch (err) {
+      const msg = String((err && (err.name + " " + err.message)) || err);
+      if (/abort|cancel/i.test(msg)) return; // kullanıcı paylaşımdan vazgeçti
+    }
+    copyVerse();
+  });
+
+  /* ---------- Hadis ---------- */
+  let hadisIdx = 0;
+  function pickHadis() {
+    const last = store.get("huzur.hadisIdx", -1);
+    let i = Math.floor(Math.random() * HADITHS.length);
+    if (HADITHS.length > 1 && i === last) i = (last + 1 + Math.floor(Math.random() * (HADITHS.length - 1))) % HADITHS.length;
+    hadisIdx = i;
+    store.set("huzur.hadisIdx", i);
+  }
+  function hadisText() {
+    const h = HADITHS[hadisIdx];
+    return h.ar + "\n" + h.tr + "\n(" + h.rawi + " rivayeti; " + h.src + ")";
+  }
+  let hfavs = store.get("huzur.hfavs", []);
+  if (!Array.isArray(hfavs)) hfavs = [];
+  hfavs = hfavs.filter(k => typeof k === "string" && HADITHS.some(h => h.id === k));
+  function renderHFav() {
+    const on = hfavs.indexOf(HADITHS[hadisIdx].id) >= 0;
+    $("hfav").setAttribute("aria-pressed", String(on));
+    $("hfav").textContent = on ? "Favorilerden çıkar" : "Favorilere ekle";
+  }
+  function renderHadis() {
+    const h = HADITHS[hadisIdx];
+    $("hkind").textContent = h.kudsi ? "Hadis-i kudsî" : "Hadis";
+    $("harabic").textContent = h.ar;
+    $("hmeaning").textContent = h.tr;
+    $("hsource").textContent = "Ravi: " + h.rawi + " · Kaynak: " + h.src + " · Derece: " + h.grade;
+    renderHFav();
+  }
+  function renderHFavs() {
+    const list = $("hfavs");
+    list.innerHTML = "";
+    $("hfavbox").hidden = hfavs.length === 0;
+    hfavs.forEach(k => {
+      const idx = HADITHS.findIndex(h => h.id === k);
+      if (idx < 0) return;
+      const h = HADITHS[idx];
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fav";
+      const a = document.createElement("span");
+      a.className = "fsrc";
+      a.textContent = (h.kudsi ? "Hadis-i kudsî" : "Hadis") + " · " + h.src;
+      const t = document.createElement("span");
+      t.className = "ftr";
+      t.textContent = h.tr;
+      b.appendChild(a);
+      b.appendChild(t);
+      b.addEventListener("click", () => {
+        hadisIdx = idx;
+        store.set("huzur.hadisIdx", idx);
+        renderHadis();
+        $("screens").scrollTop = 0;
+      });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+  $("hfav").addEventListener("click", () => {
+    const k = HADITHS[hadisIdx].id;
+    const i = hfavs.indexOf(k);
+    if (i >= 0) hfavs.splice(i, 1); else hfavs.unshift(k);
+    store.set("huzur.hfavs", hfavs);
+    renderHFav();
+    renderHFavs();
+    toast(i >= 0 ? "Favorilerden çıkarıldı" : "Favorilere eklendi");
+  });
+  $("hanother").addEventListener("click", () => { pickHadis(); renderHadis(); });
+  async function copyHadis() {
+    try {
+      await navigator.clipboard.writeText(hadisText());
+      toast("Kopyalandı");
+    } catch (err) {
+      toast("Kopyalanamadı. Metni seçip kopyalayabilirsiniz.");
+    }
+  }
+  $("hcopy").addEventListener("click", copyHadis);
+  $("hshare").addEventListener("click", async () => {
+    const SH = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    try {
+      if (SH && SH.share) { await SH.share({ title: "Huzur", text: hadisText(), dialogTitle: "Paylaş" }); return; }
+      if (navigator.share) { await navigator.share({ title: "Huzur", text: hadisText() }); return; }
+    } catch (err) {
+      const msg = String((err && (err.name + " " + err.message)) || err);
+      if (/abort|cancel/i.test(msg)) return;
+    }
+    copyHadis();
+  });
+
   /* ---------- Sekmeler ---------- */
-  const TABS = ["vakitler", "takvim", "zikir", "ayet"];
+  const TABS = ["vakitler", "takvim", "zikir", "ayet", "hadis"];
   function show(name) {
     if (TABS.indexOf(name) < 0) name = "vakitler";
     TABS.forEach(t => {
@@ -920,17 +1299,20 @@ const VERSES = [
   const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
   const NOTIF_DAYS = 7;
   const NOTIF_PRAYERS = [0, 2, 3, 4, 5]; // Güneş hariç
+  const DAT = ["İmsaka", "Güneşe", "Öğleye", "İkindiye", "Akşama", "Yatsıya"];
 
   async function clearNotifs() {
     const p = await LN.getPending();
-    if (p.notifications && p.notifications.length) {
-      await LN.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) });
-    }
+    const ids = (p.notifications || []).filter(n => n.id !== AYET_ID).map(n => ({ id: n.id }));
+    if (ids.length) await LN.cancel({ notifications: ids });
   }
   async function scheduleNotifs() {
     await clearNotifs();
     try {
       await LN.createChannel({ id: "ezan2", name: "Namaz vakitleri", description: "Vakit girince titreşimli bildirim", importance: 5, visibility: 1, vibration: true });
+    } catch (e) {}
+    try {
+      await LN.createChannel({ id: "hatirlatma", name: "Vakit hatırlatması", description: "Vakitten önce hatırlatma", importance: 4, visibility: 1, vibration: true });
     } catch (e) {}
     const nowMs = Date.now();
     const today = trNow().dayNum;
@@ -947,10 +1329,30 @@ const VERSES = [
             channelId: "ezan2",
             schedule: { at: new Date(at), allowWhileIdle: true }
           });
+          const pre = at - lead * 60000;
+          if (lead > 0 && pre > nowMs) {
+            list.push({
+              id: 100 + d * 10 + i + 1,
+              title: DAT[i] + " " + lead + " dk kaldı",
+              body: CITIES[cityIdx][0] + " · " + NAMES[i] + " " + fmt(t[i]),
+              channelId: "hatirlatma",
+              schedule: { at: new Date(pre), allowWhileIdle: true }
+            });
+          }
         }
       });
     }
     if (list.length) await LN.schedule({ notifications: list });
+  }
+  // Android 12+: tam zamanlı alarm izni kapalıysa bildirimler geç gelir. İzin kapalıysa ayar ekranını aç.
+  async function ensureExact() {
+    try {
+      const st = await LN.checkExactNotificationSetting();
+      if (st && st.exact_alarm !== "granted") {
+        toast("Bildirimin tam vaktinde gelmesi için “Alarmlar ve hatırlatıcılar” iznini aç.");
+        await LN.changeExactNotificationSetting();
+      }
+    } catch (e) {}
   }
   async function enableNotifs() {
     const perm = await LN.requestPermissions();
@@ -958,6 +1360,7 @@ const VERSES = [
     try {
       await LN.createChannel({ id: "ezan2", name: "Namaz vakitleri", description: "Vakit girince titreşimli bildirim", importance: 5, visibility: 1, vibration: true });
     } catch (e) {}
+    await ensureExact();
     await scheduleNotifs();
     return true;
   }
@@ -969,21 +1372,25 @@ const VERSES = [
     const box = $("notif");
     $("notifrow").hidden = false;
     box.checked = !!store.get("huzur.notif", false);
+    syncLead();
     box.addEventListener("change", async () => {
       try {
         if (box.checked) {
           const ok = await enableNotifs();
-          if (!ok) { box.checked = false; toast("Bildirim izni verilmedi."); return; }
+          if (!ok) { box.checked = false; syncLead(); toast("Bildirim izni verilmedi."); return; }
           store.set("huzur.notif", true);
+          syncLead();
           toast("Ezan bildirimi açıldı");
         } else {
           store.set("huzur.notif", false);
+          syncLead();
           await clearNotifs();
           toast("Ezan bildirimi kapatıldı");
         }
       } catch (e) {
         box.checked = false;
         store.set("huzur.notif", false);
+        syncLead();
         toast("Bildirim ayarlanamadı.");
       }
     });
@@ -992,17 +1399,21 @@ const VERSES = [
 
     const ab = $("notifayet");
     $("notifrow2").hidden = false;
+    $("notifnote").hidden = false;
     ab.checked = !!store.get("huzur.notifAyet", false);
+    $("notifnote2").hidden = !ab.checked;
     ab.addEventListener("change", async () => {
       try {
         if (ab.checked) {
           const perm = await LN.requestPermissions();
           if (perm.display !== "granted") { ab.checked = false; toast("Bildirim izni verilmedi."); return; }
           store.set("huzur.notifAyet", true);
+          $("notifnote2").hidden = false;
           await postVerseNotif();
           toast("Ayet bildirimi açıldı");
         } else {
           store.set("huzur.notifAyet", false);
+          $("notifnote2").hidden = true;
           await LN.cancel({ notifications: [{ id: AYET_ID }] });
           toast("Ayet bildirimi kapatıldı");
         }
@@ -1022,16 +1433,20 @@ const VERSES = [
     try {
       await LN.createChannel({ id: "ayet", name: "Ayet ve dua", description: "Bildirim çubuğunda ayet", importance: 2, visibility: 1, vibration: false });
     } catch (e) {}
+    const note = {
+      id: AYET_ID,
+      title: (v.kind === "ayet" ? "Ayet" : "Dua") + " · " + v.src,
+      body: v.tr,
+      largeBody: v.ar + "\n" + v.tr,
+      channelId: "ayet",
+      ongoing: true,
+      autoCancel: false
+    };
+    try { await LN.schedule({ notifications: [note] }); } catch (e) {}
+    // Android 14+ sabit bildirimin kaydırılıp silinmesine izin verir. Silinirse ya da uygulama
+    // kapanınca kaybolursa aynı bildirim saat başı yeniden konur (kapatmak için anahtar kapatılır).
     try {
-      await LN.schedule({ notifications: [{
-        id: AYET_ID,
-        title: (v.kind === "ayet" ? "Ayet" : "Dua") + " · " + v.src,
-        body: v.tr,
-        largeBody: v.ar + "\n" + v.tr,
-        channelId: "ayet",
-        ongoing: true,
-        autoCancel: false
-      }] });
+      await LN.schedule({ notifications: [Object.assign({}, note, { schedule: { every: "hour", allowWhileIdle: true } })] });
     } catch (e) {}
   }
 
@@ -1043,21 +1458,18 @@ const VERSES = [
     rescheduleIfOn();
   });
   $("another").addEventListener("click", () => { pickVerse(); renderVerse(); postVerseNotif(); });
-  $("copy").addEventListener("click", async () => {
-    const text = $("arabic").textContent + "\n" + $("meaning").textContent + "\n(" + $("source").textContent + ")";
-    try {
-      await navigator.clipboard.writeText(text);
-      toast("Kopyalandı");
-    } catch (err) {
-      toast("Kopyalanamadı. Metni seçip kopyalayabilirsiniz.");
-    }
-  });
 
+  buildSizes();
+  buildLeads();
   buildSelect();
   buildChips();
   renderVakitler();
   pickVerse();
   renderVerse();
+  renderFavs();
+  pickHadis();
+  renderHadis();
+  renderHFavs();
   renderZikir();
   buildGoals();
   buildAdj();
@@ -1075,6 +1487,8 @@ const VERSES = [
       hiddenAt = 0;
       pickVerse();
       renderVerse();
+      pickHadis();
+      renderHadis();
       postVerseNotif();
     }
   });
