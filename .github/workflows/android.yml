@@ -27,14 +27,36 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
 
+      - name: Yazı tiplerini yerleştir
+        run: |
+          mkdir -p www/fonts/files
+          : > www/fonts/fonts.css
+          add() {
+            pkg="$1"; shift
+            for w in "$@"; do
+              css="node_modules/@fontsource/$pkg/$w.css"
+              if [ -f "$css" ]; then
+                cat "$css" >> www/fonts/fonts.css
+                cp node_modules/@fontsource/$pkg/files/*-$w-normal.woff2 www/fonts/files/ || echo "::warning::Yazı tipi dosyaları kopyalanamadı: $pkg $w"
+              else
+                echo "::warning::Yazı tipi bulunamadı: $css"
+              fi
+            done
+          }
+          add amiri 400
+          add figtree 400 500 600
+          add space-grotesk 500 600
+          echo "fonts.css: $(wc -c < www/fonts/fonts.css) bayt"
+          ls www/fonts/files | head -40
+
       - name: Android projesini oluştur
         run: |
           npx cap add android
 
-      - name: İkonları üret
-        continue-on-error: true
+      - name: Uygulama simgesini yerleştir
         run: |
-          npx @capacitor/assets generate --android
+          test -d icons/res || { echo "HATA: icons klasörü depoda yok"; exit 1; }
+          cp -r icons/res/. android/app/src/main/res/
 
       - name: Android projesini eşitle
         run: |
