@@ -1,0 +1,117 @@
+name: Play Store için AAB derle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+    steps:
+      - name: Anahtar bilgilerini kontrol et
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "HATA: KEYSTORE_BASE64, KEYSTORE_PASSWORD veya KEY_ALIAS eksik."
+            echo "Önce 'Anahtar üret' işlemini çalıştır ve üç değeri Settings > Secrets and variables > Actions bölümüne ekle."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Paketleri kur
+        run: npm install
+
+      - name: Sayfayı yerleştir
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Yazı tiplerini yerleştir
+        run: |
+          mkdir -p www/fonts/files
+          : > www/fonts/fonts.css
+          add() {
+            pkg="$1"; shift
+            for w in "$@"; do
+              css="node_modules/@fontsource/$pkg/$w.css"
+              if [ -f "$css" ]; then
+                cat "$css" >> www/fonts/fonts.css
+                cp node_modules/@fontsource/$pkg/files/*-$w-normal.woff2 www/fonts/files/ || echo "::warning::Yazı tipi dosyaları kopyalanamadı: $pkg $w"
+              else
+                echo "::warning::Yazı tipi bulunamadı: $css"
+              fi
+            done
+          }
+          add amiri 400
+          add figtree 400 500 600
+          add space-grotesk 500 600
+          echo "fonts.css: $(wc -c < www/fonts/fonts.css) bayt"
+          ls www/fonts/files | head -40
+
+      - name: Android projesini oluştur
+        run: |
+          npx cap add android
+
+      - name: Uygulama simgesini yerleştir
+        run: |
+          test -d icons/res || { echo "HATA: icons klasörü depoda yok"; exit 1; }
+          cp -r icons/res/. android/app/src/main/res/
+
+      - name: Android projesini eşitle
+        run: |
+          npx cap sync android
+
+      - name: Bildirim simgesini ekle
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_huzur.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M12,3 A9,9 0 1,0 21,12 A7,7 0 0,1 12,3 Z" />
+          </vector>
+          EOF
+
+      - name: Bildirim izinlerini ekle
+        run: |
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+
+      - name: Sürüm numarasını ayarla
+        run: |
+          sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: AAB derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: AAB imzala
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > huzur.jks
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore huzur.jks -storepass "$KEYSTORE_PASSWORD" "$AAB" "$KEY_ALIAS"
+          jarsigner -verify "$AAB"
+
+      - name: AAB dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: huzur-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
