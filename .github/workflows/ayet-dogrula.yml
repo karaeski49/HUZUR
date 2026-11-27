@@ -1,0 +1,26 @@
+name: Ayetleri kaynakla doğrula
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tanzil metnini indir
+        run: npm install ar.tanzil.quran-simple.txt --no-save
+
+      - name: Ayetleri karşılaştır
+        run: node tools/ayet-dogrula.js
+
+      - name: Raporu yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ayet-raporu
+          path: ayet-raporu.txt
